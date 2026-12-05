@@ -60,6 +60,8 @@ export interface UIStrings {
     noResults: string;
     goToPreviousPage: string;
     goToNextPage: string;
+    rssFeed: string;
+    pagination: string;
   };
   notFound: {
     title: string;

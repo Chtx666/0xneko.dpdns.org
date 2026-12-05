@@ -41,25 +41,25 @@ const homePath = getRelativeLocaleUrl(locale, "");
         target="_blank"
         href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
         class="inline-block"
-        aria-label="RSS Feed"
-        title="RSS Feed"
+        aria-label={t.a11y.rssFeed}
+        title={t.a11y.rssFeed}
       >
         <IconRss
           width={20}
           height={20}
           class="stroke-accent scale-125 stroke-3 rtl:-rotate-90"
         />
-        <span class="sr-only">RSS Feed</span>
+        <span class="sr-only">{t.a11y.rssFeed}</span>
       </a>
 
       <p>
         0xNEKO是一個個人博客網站，
         由Chtx666負責維護和運營。
         目前都在建設中。
-        希望有内容讓你感興趣。
+        希望有內容讓你感興趣。
       </p>
       <p class="mt-2">
-        閲讀博文或查看{" "}
+        閱讀博文或查看{" "}
         <LinkButton
           class="hover:text-accent underline decoration-dashed underline-offset-4"
           href="https://github.com/Chtx666/0xneko.dpdns.org#readme"

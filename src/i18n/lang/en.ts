@@ -62,6 +62,8 @@ export default {
     noResults: "No results found",
     goToPreviousPage: "Go to previous page",
     goToNextPage: "Go to next page",
+    rssFeed: "RSS Feed",
+    pagination: "Pagination Navigation",
   },
   notFound: {
     title: "404 Not Found",
