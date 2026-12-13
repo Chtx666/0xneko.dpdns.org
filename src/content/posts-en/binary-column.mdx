@@ -1,0 +1,313 @@
+---
+author: Chtx666
+pubDatetime: 2026-08-15
+title: Binary Search, a Column
+featured: false
+draft: false
+tags:
+  - coding
+  - OI
+  - binary-search
+description: "Solution."
+---
+
+## Table of contents
+
+## The idea
+
+Binary search is a basic lookup algorithm. It finds the position of an element of a given size (or with a given property) inside a sorted array in $O(\log n)$, and it comes up constantly in contests.
+
+The mechanism is trivial: halve the range each time, decide from where the cut lands, recurse into that half, until a single value is pinned down.
+
+## Cutting Trees
+
+Oho!
+
+I solved this one the night before; the next day a mock contest handed it to me again, full marks straight away.
+
+<div style="border:1px solid #ccc; padding:10px;">
+
+# P1873 [COCI 2011/2012 #5] EKO / Cutting Trees
+
+## Problem Statement
+
+Lumberjack Mirko needs to chop down $M$ metres of wood. It is an easy job for him since he has a nifty new woodcutting machine that can take down forests like wildfire. However, Mirko is only allowed to cut down a single row of trees.
+
+Mirko's machine works as follows: Mirko sets a height parameter $H$ (in metres), and the machine raises a giant saw blade to that height $H$ and cuts off all the parts of trees higher than $H$ (of course, trees not higher than $H$ metres stay intact). Mirko then takes the parts that were cut off. For example, if the row has trees of heights $20, 15, 10$ and $17$, and Mirko raises the blade to $15$ metres, the remaining tree heights after cutting will be $15, 15, 10$ and $15$, and Mirko will get $5$ metres from the first tree and $2$ metres from the fourth tree, for a total of $7$ metres of wood.
+
+Mirko cares a great deal about ecology, so he won't cut more wood than he needs. That is also why he sets the blade as high as possible. Help Mirko find the maximum integer height $H$ of the saw blade such that he gets at least $M$ metres of wood. In other words, raising it by one more metre would yield less than $M$ metres of wood.
+
+## Input
+
+The first line contains $2$ integers $N$ and $M$, where $N$ is the number of trees and $M$ is the total length of wood needed.
+
+The second line contains $N$ integers describing the height of each tree.
+
+## Output
+
+$1$ integer — the maximum height of the saw blade.
+
+## Sample #1
+
+### Input #1
+
+```
+4 7
+20 15 10 17
+```
+
+### Output #1
+
+```
+15
+```
+
+## Sample #2
+
+### Input #2
+
+```
+5 20
+4 42 40 26 46
+```
+
+### Output #2
+
+```
+36
+```
+
+## Note
+
+For $100\%$ of the test data, $1\le N\le10^6$, $1\le M\le2\times10^9$, tree heights $\le 4\times 10^5$, and the sum of all tree heights is $>M$.
+
+</div>
+
+Change the angle!!!
+
+Computing the height directly is hard, so search for the height instead. The predicate is whether enough wood gets cut.
+
+Code below:
+
+```cpp
+// LUOGU P1873
+
+#include <iostream>
+using namespace std;
+
+const int MAX_H = 400000;
+
+int n, m;
+int h[1000010];
+
+bool Check(int k) {
+    long long income = 0;
+    for (int i = 1; i <= n; i++)
+        income += max(h[i] - k, 0);
+    return income >= m;
+}
+
+int main() {
+    cin >> n >> m;
+    for (int i = 1; i <= n; i++)
+        cin >> h[i];
+    int l = 1, r = MAX_H;
+    int mid;
+    while (l < r) {
+        mid = (l + r + 1) / 2;
+        if (Check(mid)) l = mid;
+        else r = mid - 1;
+    }
+    cout << l << endl;
+    return 0;
+}
+```
+
+## Jumping Stones
+
+<div style="border:1px solid #ccc; padding:10px;">
+
+# P2678 [NOIP 2015 Senior] Jumping Stones
+
+## Background
+
+NOIP2015 Day2T1
+
+## Problem Statement
+
+The annual "Jumping Stones" competition is about to begin again!
+
+The competition takes place in a straight river with some huge rocks scattered in it. The committee has already chosen two rocks as the start and the end of the race. Between the start and the end there are $N$ rocks (not counting the start and the end themselves). During the race, contestants jump from the start, step by step onto adjacent rocks, until they reach the end.
+
+To make the race harder, the committee plans to remove some rocks so that the shortest jump distance during the race is as large as possible. Due to budget limits, the committee may remove at most $M$ rocks between the start and the end (the start and the end cannot be removed).
+
+## Input
+
+The first line contains three integers $L, N, M$: the distance from start to end, the number of rocks between them, and the maximum number of rocks that may be removed. It is guaranteed that $L \geq 1$ and $N \geq M \geq 0$.
+
+The following $N$ lines each contain one integer; the integer $D_i\,( 0 \lt D_i \lt L)$ on the $i$-th line is the distance of the $i$-th rock from the start. The rocks are given in increasing order of distance from the start, and no two rocks share a position.
+
+## Output
+
+One integer — the maximum possible value of the shortest jump distance.
+
+## Sample #1
+
+### Input #1
+
+```
+25 5 2
+2
+11
+14
+17
+21
+```
+
+### Output #1
+
+```
+4
+```
+
+## Note
+
+### Explanation of Sample 1
+
+After removing the rocks at distance $2$ and $14$ from the start, the shortest jump distance is $4$ (jumping from the rock at distance $17$ to the rock at distance $21$, or from the rock at distance $21$ to the end).
+
+### Constraints
+
+For $20\%$ of the data, $0 \le M \le N \le 10$.
+For $50\%$ of the data, $0 \le M \le N \le 100$.
+For $100\%$ of the data, $0 \le M \le N \le 50000,1 \le L
+ \le 10^9$.
+
+</div>
+
+Same thing. The search is a little more involved.
+
+```cpp
+// LUOGU P2678
+
+#include <iostream>
+using namespace std;
+
+int l, n, m;
+int d[50010];
+
+bool Check(int gap) {
+    int times = 0;
+    int len = d[1];
+    if (len >= gap) len = 0;
+    else times++;
+    for (int i = 1; i <= n; i++) {
+        len += d[i + 1] - d[i];
+        if (len >= gap) len = 0;
+        else times++;
+    }
+    return times <= m;
+}
+
+int main() {
+    cin >> l >> n >> m;
+    for (int i = 1; i <= n; i++)
+        cin >> d[i];
+    d[n + 1] = l;
+    int left = 1, right = l;
+    int mid;
+    while (left < right) {
+        mid = (left + right + 1) / 2;
+        if (Check(mid)) left = mid;
+        else right = mid - 1;
+    }
+    cout << left << endl;
+    return 0;
+}
+```
+
+## Road Signs
+
+<div style="border:1px solid #ccc; padding:10px;">
+
+# P3853 [TJOI2007] Road Signs
+
+## Background
+
+There is a long motorway between city B and city T. Signs are placed at some points along it, but everyone feels there are too few of them: consecutive signs are often separated by a considerable distance. To make this easier to discuss, define the "emptiness index" of the road as the maximum distance between adjacent signs.
+
+## Problem Statement
+
+The government has now decided to add some signs to the motorway in order to minimise its "emptiness index". They ask you to write a program that computes the minimum achievable value. Note that the start and the end of the road are guaranteed to have signs already; the length of the road is an integer, and both existing and new signs must sit at an integer distance from the start.
+
+## Input
+
+Line $1$ contains three numbers $L, N, K$: the length of the road, the number of existing signs, and the maximum number of signs that may be added.
+
+Line $2$ contains $N$ integers in increasing order, giving the positions of the existing $N$ signs. Positions are expressed as distance from the start and always lie in $[0,L]$.
+
+## Output
+
+One line containing an integer: the minimum "emptiness index" achievable after adding signs.
+
+## Sample #1
+
+### Input #1
+
+```
+101 2 1
+0 101
+```
+
+### Output #1
+
+```
+51
+```
+
+## Note
+
+The road originally has only two signs, at the start and the end. One sign may now be added; placing it $50$ or $51$ units from the start yields the minimum emptiness index of $51$.
+
+In $50\%$ of the data, $2 \leq N \leq 100$, $0 \leq K \leq 100$.
+
+In $100\%$ of the data, $2 \leq N \leq 100000$, $0 \leq K \leq100000$.
+
+In $100\%$ of the data, $0 \leq L \leq 10000000$.
+
+</div>
+
+Exactly the same as Jumping Stones; just mind the integer-division condition.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int l, n, k;
+int a[100010];
+
+bool Check(int aim) {
+    long long sum = 0;
+    for (int i = 1; i <= n - 1; i++)
+        sum += (a[i + 1] - a[i] - 1) / aim;
+    return sum <= k;
+}
+
+int main() {
+    cin >> l >> n >> k;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i];
+    int left = 1, right = l;
+    // cout << l;
+    int mid;
+    while (left < right) {
+        mid = (left + right) / 2;
+        if (Check(mid)) right = mid;
+        else left = mid + 1;
+    }
+    cout << left << endl;
+    return 0;
+}
+```
+
+Done.

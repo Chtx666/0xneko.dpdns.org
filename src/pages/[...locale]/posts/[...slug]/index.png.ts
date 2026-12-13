@@ -1,10 +1,12 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import satori from "satori";
 import sharp from "sharp";
 import { getPostSlug } from "@/utils/getPostPaths";
+import { getLocalizedPosts } from "@/utils/postsByLocale";
+import { useTranslations } from "@/i18n";
+import { LOCALES, toLocaleParam } from "@/i18n/locales";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -12,20 +14,34 @@ export async function getStaticPaths() {
     return [];
   }
 
-  const posts = await getCollection("posts").then(p =>
-    p.filter(({ data }) => !data.draft && !data.ogImage)
+  const perLocale = await Promise.all(
+    LOCALES.map(async locale => ({
+      locale,
+      posts: (await getLocalizedPosts(locale)).filter(
+        ({ data }) => !data.draft && !data.ogImage
+      ),
+    }))
   );
 
-  return posts.map(post => ({
-    params: { slug: getPostSlug(post.id, post.filePath) },
-    props: post,
-  }));
+  return perLocale.flatMap(({ locale, posts }) => {
+    const prefixed = toLocaleParam(locale);
+    return posts.map(post => ({
+      params: { locale: prefixed, slug: getPostSlug(post.id, post.filePath) },
+      props: { post, locale },
+    }));
+  });
 }
 
 export const GET: APIRoute = async ({ props, url: _url }) => {
   if (!config.features.dynamicOgImage) {
     return new Response(null, { status: 404, statusText: "Not found" });
   }
+
+  const { post, locale } = props as {
+    post: { data: { title: string; author: string } };
+    locale: string;
+  };
+  const t = useTranslations(locale);
 
   const regularData = readFileSync(
     resolve("public/fonts/TaipeiSansTCBeta-Regular.ttf")
@@ -100,7 +116,7 @@ export const GET: APIRoute = async ({ props, url: _url }) => {
                           maxHeight: "84%",
                           overflow: "hidden",
                         },
-                        children: props.data.title,
+                        children: post.data.title,
                       },
                     },
                     {
@@ -133,7 +149,7 @@ export const GET: APIRoute = async ({ props, url: _url }) => {
                                       overflow: "hidden",
                                       fontWeight: "bold",
                                     },
-                                    children: props.data.author,
+                                    children: post.data.author,
                                   },
                                 },
                               ],
@@ -143,7 +159,7 @@ export const GET: APIRoute = async ({ props, url: _url }) => {
                             type: "span",
                             props: {
                               style: { overflow: "hidden", fontWeight: "bold" },
-                              children: config.site.title,
+                              children: t.meta.title,
                             },
                           },
                         ],

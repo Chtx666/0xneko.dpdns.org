@@ -1,0 +1,185 @@
+---
+author: Chtx666
+pubDatetime: 2026-08-06
+title: Merging Stones — Solution
+featured: false
+draft: false
+tags:
+  - coding
+  - OI
+  - DP
+description: "Solution."
+---
+
+## Table of contents
+
+## The Problem
+
+<div style="border:1px solid #ccc; padding:10px;">
+
+# P1880 [NOI1995] Merging Stones
+
+## Problem Statement
+
+$N$ piles of stones are arranged around a circular playground. The stones are to be merged into a single pile in some order; each move may only merge two adjacent piles into a new pile, and the number of stones in that new pile is recorded as the score of the move.
+
+Design an algorithm that computes the minimum and the maximum total score of merging the $N$ piles into one.
+
+## Input
+
+The first line is a positive integer $N$, the number of piles.
+
+The second line contains $N$ integers; the $i$-th integer $a_i$ is the number of stones in the $i$-th pile.
+
+## Output
+
+Two lines: the first is the minimum score, the second is the maximum score.
+
+## Sample #1
+
+### Input #1
+
+```
+4
+4 5 9 4
+```
+
+### Output #1
+
+```
+43
+54
+```
+
+## Note
+
+$1\leq N\leq 100$, $0\leq a_i\leq 20$.
+
+</div>
+
+## Linear case
+
+Since the problem looks complicated, simplify it first: drop the "circular playground" and consider a "linear track" instead.
+
+$f[i][j]$: the minimum cost of merging the interval from $i$ to $j$ into one pile (dynamic programming goes brrr).
+
+After the state design, enumerate intervals $O(n^2)$ times the split points $O(n)$, then apply the transition:
+
+Let $p[]$ be the prefix sums of the stone array; then
+
+$$
+f[left][right]=min(f[left][right],f[left][k]+f[k+1][right]+p[right]-p[left-1]);
+$$
+
+which gives the minimum. Code:
+
+```cpp
+for (int i = 1; i <= n; i++) { // iterate over each pile
+    cin >> a[i]; // read the size of pile i
+    p[i] = p[i - 1] + a[i]; // maintain the prefix sum p[i]
+}
+memset(f, 0x7f, sizeof(f)); // initialise f to a large value (infinity)
+for (int i = 0; i <= n; i++) // diagonal: f[i][i] = 0
+    f[i][i] = 0; // a single pile costs nothing to merge
+for (int len = 2; len <= n; len++) { // iterate over interval length len
+    for (int i = 1; i + len - 1 <= n; i++) { // iterate over the left endpoint i
+        int left = i; // left end of the interval
+        int right = i + len - 1; // right end of the interval
+        for (int k = left; k < right; k++) // iterate over the split point k
+            f[left][right] = min(f[left][right], f[left][k] + f[k + 1][right] + p[right] - p[left - 1]); // transition: merge both sides and add the interval sum
+    }
+}
+```
+
+## Reduction
+
+Next, the ring. The best approach (I am lazy) is the doubling trick: append a copy of the array after itself, and every case on the ring is covered.
+
+Notes:
+
+1. double the size of every array bound;
+2. the maximum interval length is $n$, so the left endpoint stays inside the original array;
+3. mind the initialisation.
+
+Code below:
+
+```cpp
+memset(f, 0x7f, sizeof(f));
+for (int i = 0; i < n * 2; i++)
+    f[i][i] = 0; // a single pile costs nothing to merge
+for (int len = 2; len <= n; len++) { // iterate over interval length len
+    for (int i = 1; i <= 2 * n - len + 1; i++) { // iterate over the left endpoint i
+        int left = i; // left end of the interval
+        int right = i + len - 1; // right end of the interval
+        for (int k = left; k < right; k++) // iterate over the split point k
+            f[left][right] = min(f[left][right], f[left][k] + f[k + 1][right] + p[right] - p[left - 1]);
+    }
+}
+int mini = 0x7f7f7f7f;
+for (int i = 1; i <= n; i++)
+    mini = min(mini, f[i][n + i - 1]);
+cout << mini << endl;
+```
+
+## The answer
+
+The maximum works the same way; only the initialisation matters.
+
+I'm sure a clever reader like you understood it [joy]
+
+Final AC code:
+
+```cpp
+#include <cstring>
+#include <iostream>
+using namespace std;
+
+int n;
+int a[701], p[701]; // a[i]: size of pile i, p[i]: prefix sums
+int f[701][701]; // f[i][j]: minimum cost of merging interval i..j into one pile
+
+int main() {
+    cin >> n;
+    for (int i = 1; i <= n; i++) {
+        cin >> a[i];
+        p[i] = p[i - 1] + a[i]; // maintain the prefix sum p[i]
+    }
+    for (int i = n + 1; i < 2 * n; i++)
+        p[i] = p[i - 1] + a[i - n];
+
+    // Minimum
+    memset(f, 0x7f, sizeof(f));
+    for (int i = 0; i < n * 2; i++)
+        f[i][i] = 0; // a single pile costs nothing to merge
+    for (int len = 2; len <= n; len++) { // iterate over interval length len
+        for (int i = 1; i <= 2 * n - len + 1; i++) { // iterate over the left endpoint i
+            int left = i; // left end of the interval
+            int right = i + len - 1; // right end of the interval
+            for (int k = left; k < right; k++) // iterate over the split point k
+                f[left][right] = min(f[left][right], f[left][k] + f[k + 1][right] + p[right] - p[left - 1]);
+        }
+    }
+    int mini = 0x7f7f7f7f;
+    for (int i = 1; i <= n; i++)
+        mini = min(mini, f[i][n + i - 1]);
+    cout << mini << endl;
+
+    // Maximum
+    memset(f, 0, sizeof(f));
+    for (int len = 2; len <= n; len++) { // iterate over interval length len
+        for (int i = 1; i <= 2 * n - len + 1; i++) { // iterate over the left endpoint i
+            int left = i; // left end of the interval
+            int right = i + len - 1; // right end of the interval
+            for (int k = left; k < right; k++) // iterate over the split point k
+                f[left][right] = max(f[left][right], f[left][k] + f[k + 1][right] + p[right] - p[left - 1]);
+        }
+    }
+    int maxi = 0;
+    for (int i = 1; i <= n; i++)
+        maxi = max(maxi, f[i][n + i - 1]);
+    cout << maxi << endl;
+    return 0;
+}
+```
+
+Done.

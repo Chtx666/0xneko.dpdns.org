@@ -1,0 +1,223 @@
+---
+author: Chtx666
+pubDatetime: 2026-08-11
+title: Convoluted Intervals S — Solution
+featured: false
+draft: false
+tags:
+  - coding
+  - OI
+  - difference-array
+  - prefix-sum
+description: "Solution."
+---
+
+## Table of contents
+
+## The Problem
+
+<div style="border:1px solid #ccc; padding:10px;">
+
+# P7992 [USACO21DEC] Convoluted Intervals S
+
+## Problem Statement
+
+The cows are trying out new and interesting games to play. One of their current projects involves a set of $N$ intervals ($1\le N\le 2\cdot 10^5$), where the $i$-th interval starts at position $a_i$ on the number line and ends at position $b_i \geq a_i$. Both $a_i$ and $b_i$ are integers in the range $0 \ldots M$, where $1 \leq M \leq 5000$.
+
+The game is played as follows: Bessie chooses some interval (say the $i$-th) and her cousin Elsie chooses some interval (say the $j$-th, possibly the same as Bessie's). Given some value $k$, they win if $a_i + a_j \leq k \leq b_i + b_j$.
+
+For every value of $k$ in the range $0 \ldots 2M$, compute the number of ordered pairs $(i,j)$ for which Bessie and Elsie can win the game.
+
+## Input
+
+The first line of input contains $N$ and $M$. Each of the next $N$ lines describes an interval in terms of integers $a_i$ and $b_i$.
+
+## Output
+
+Print $2M+1$ lines, containing the answers for each $k$ in the range $0 \ldots 2M$.
+
+## Sample #1
+
+### Input #1
+
+```
+2 5
+1 3
+2 5
+```
+
+### Output #1
+
+```
+0
+0
+1
+3
+4
+4
+4
+3
+3
+1
+1
+
+```
+
+## Note
+
+**Explanation of the sample**
+
+In this example, for $k=3$, there are three ordered pairs that make Bessie and Elsie win: $(1, 1)$, $(1, 2)$ and $(2, 1)$.
+
+**Constraints**
+
+- Test points 1-2 satisfy $N\le 100, M\le 100$.
+- Test points 3-5 satisfy $N\le 5000$.
+- Test points 6-20 have no additional restrictions.
+
+</div>
+
+## The most brute of forces
+
+This problem is interesting.
+
+Reading it, I immediately saw three problems (read: approaches).
+
+I
+
+The most straightforward way is obviously to iterate over $k$, and for each $k$ double-loop over the two intervals checking whether the condition holds.
+
+Complexity: $O(mn^2)$. Utterly cooked, ten points by luck.
+
+## Difference array
+
+II
+
+With a bit of thought it is not hard to see that a difference array can count the answers directly, removing the $O(m)$ factor.
+
+(And in fact, facing Luogu, I remembered that afternoon years ago when my teacher walked me through this exact problem.)
+
+Just double-loop over the intervals and add the whole resulting range: +1 at the start of the range in the difference array, -1 right after its end. Be like:
+
+Complexity: $O(n^2)$. Peak human performance. Because I stopped at 25 points right here.
+
+```cpp
+for (ll i = 1; i <= n; i++)
+    a[i] = inter[i].a,
+    b[i] = inter[i].b;
+for (ll i = 1; i <= n; i++) {
+    for (ll j = i; j <= n; j++) {
+        ll val = i == j ? 1 : 2;
+        ans[a[i] + a[j]] += val;
+        ans[b[i] + b[j] + 1] -= val;
+    }
+}
+```
+
+## The optimisation
+
+III
+
+Looking up the editorial, I found that $n\in[0,200000]$ while $m\in[1,5000]$. There is only one truth!!!
+
+We can turn $n$ into $m$: count how often each value of $a$ and $b$ occurs (ignoring which interval it belongs to and the ordering), and store the counts in two buckets $bka$, $bkb$ (implemented as arrays); then iterate over the buckets ($O(m^2)$), update the difference array ($O(1)$), and finally prefix-sum $ans$.
+
+Code below:
+
+```cpp
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+typedef long long ll;
+
+struct Pair {
+    ll a;
+    ll b;
+};
+
+ll n, m;
+Pair inter[200010];
+ll a[200010], b[200010];
+ll ans[10010];
+ll bka[5010], bkb[5010];
+
+bool CMP(Pair x, Pair y) {
+    return x.a == y.a ? x.b > y.b : x.a < y.a;
+}
+
+int main() {
+    cin >> n >> m;
+    for (ll i = 1; i <= n; i++)
+        cin >> inter[i].a >> inter[i].b;
+    sort(inter + 1, inter + n + 1, CMP);
+
+    // Brute force approach
+    // for (ll i = 1; i <= n; i++)
+    //     a[i] = inter[i].a,
+    //     b[i] = inter[i].b;
+    // for (ll i = 1; i <= n; i++) {
+    //     for (ll j = i; j <= n; j++) {
+    //         ll val = i == j ? 1 : 2;
+    //         ans[a[i] + a[j]] += val;
+    //         ans[b[i] + b[j] + 1] -= val;
+    //     }
+    // }
+
+    // Switching to buckets
+    for (ll i = 1; i <= n; i++)
+        bka[inter[i].a]++,
+        bkb[inter[i].b]++;
+    for (ll i = 0; i <= m; i++)
+        for (ll j = 0; j <= m; j++) {
+            ans[i + j] += bka[i] * bka[j];
+            ans[i + j + 1] -= bkb[i] * bkb[j];
+        }
+
+    for (ll i = 0; i <= m * 2; i++) {
+        ans[i] += ans[i - 1];
+        cout << ans[i] << endl;
+    }
+    return 0;
+}
+```
+
+Tips:
+
+1. Since the number of choices is on the order of $bka$ squared, `long long` is required;
+
+2. In
+
+```cpp
+for (ll i = 0; i <= m; i++)
+    for (ll j = 0; j <= m; j++) {
+        ans[i + j] += bka[i] * bka[j];
+        ans[i + j + 1] -= bkb[i] * bkb[j];
+    }
+```
+
+it took me quite a while to understand this at first:
+```cpp
+ans[i + j] += bka[i] * bka[j];
+ans[i + j + 1] -= bkb[i] * bkb[j];
+```
+Why add the `bka` case at $i+j$, and then immediately subtract $bkb$ right after it?
+
+The two have no relation at all, neither on intervals nor on values.
+
+The answer is that $i+j$ represents the value at the start of the interval; this block is in fact equivalent to
+
+```cpp
+for (ll i = 0; i <= m; i++)
+    for (ll j = 0; j <= m; j++)
+        ans[i + j] += bka[i] * bka[j];
+for (ll i = 0; i <= m; i++)
+    for (ll j = 0; j <= m; j++)
+        ans[i + j + 1] -= bkb[i] * bkb[j];
+```
+
+As everyone knows, a range update on a difference array is a ++ at the start of the range and a -- one position past its end;
+
+so the code above simply handles the starts and the ends separately, covering every case.
+
+Done~~~

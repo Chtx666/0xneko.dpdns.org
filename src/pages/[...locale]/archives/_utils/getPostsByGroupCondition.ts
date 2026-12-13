@@ -1,13 +1,13 @@
-import type { CollectionEntry } from "astro:content";
+import type { PostEntry } from "@/types/post";
 
 type GroupKey = string | number | symbol;
 type GroupFunction<T> = (item: T, index?: number) => GroupKey;
 
 export function getPostsByGroupCondition(
-  posts: CollectionEntry<"posts">[],
-  groupFunction: GroupFunction<CollectionEntry<"posts">>
+  posts: PostEntry[],
+  groupFunction: GroupFunction<PostEntry>
 ) {
-  const result: Record<GroupKey, CollectionEntry<"posts">[]> = {};
+  const result: Record<GroupKey, PostEntry[]> = {};
 
   for (let i = 0; i < posts.length; i++) {
     const item = posts[i];

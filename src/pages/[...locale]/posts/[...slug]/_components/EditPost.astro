@@ -1,13 +1,13 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { PostEntry } from "@/types/post";
 import IconEdit from "@/assets/icons/IconEdit.svg";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 type Props = {
-  hideEditPost?: CollectionEntry<"posts">["data"]["hideEditPost"];
+  hideEditPost?: PostEntry["data"]["hideEditPost"];
   class?: string;
-  post: CollectionEntry<"posts">;
+  post: PostEntry;
 };
 
 const { hideEditPost, post, class: className = "" } = Astro.props;

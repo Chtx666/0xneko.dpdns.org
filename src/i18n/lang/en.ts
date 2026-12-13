@@ -1,6 +1,10 @@
 import type { UIStrings } from "../types";
 
 export default {
+  meta: {
+    title: "0xNEKO - A Brand New Blog",
+    description: "It does what you think it does.",
+  },
   nav: {
     home: "Home",
     posts: "Posts",
@@ -32,6 +36,11 @@ export default {
     featured: "Featured",
     recentPosts: "Recent Posts",
     allPosts: "All Posts",
+    intro:
+      "0xNEKO is a personal blog, kept and run by Chtx666. It is still under construction. Hopefully there is something here you find interesting.",
+    readmePrefix: "Read the posts, or check the",
+    readmeLabel: "README",
+    readmeSuffix: "for more.",
   },
   footer: {
     copyright: "Copyright",
@@ -64,6 +73,7 @@ export default {
     goToNextPage: "Go to next page",
     rssFeed: "RSS Feed",
     pagination: "Pagination Navigation",
+    switchLanguage: "Switch language",
   },
   notFound: {
     title: "404 Not Found",

@@ -1,12 +1,23 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { BLOG_PATH } from "@/content.config";
+import { BLOG_PATH, BLOG_PATH_EN } from "@/content.config";
 import { slugifyStr } from "./slugify";
 import config from "@/config";
 
-function getPostPathSegments(filePath: string | undefined): string[] {
+/**
+ * Picks the content root a post's file lives in.
+ * `posts-en` is checked first because `posts` is a prefix of it.
+ */
+function resolveContentBase(filePath: string | undefined): string {
+  return filePath?.includes(BLOG_PATH_EN) ? BLOG_PATH_EN : BLOG_PATH;
+}
+
+function getPostPathSegments(
+  filePath: string | undefined,
+  base: string = BLOG_PATH
+): string[] {
   return (
     filePath
-      ?.replace(BLOG_PATH, "")
+      ?.replace(base, "")
       .split("/")
       .filter(path => path !== "")
       .filter(path => !path.startsWith("_"))
@@ -21,7 +32,8 @@ function getIdSlug(id: string): string {
 }
 
 function getPostSlugPath(id: string, filePath: string | undefined): string {
-  const pathSegments = getPostPathSegments(filePath);
+  const base = resolveContentBase(filePath);
+  const pathSegments = getPostPathSegments(filePath, base);
   const slug = getIdSlug(id);
   return pathSegments.length > 0
     ? [...pathSegments, slug].join("/")
@@ -42,11 +54,18 @@ export function getPostSlug(id: string, filePath: string | undefined): string {
  * Applies both locale routing and the configured Astro base via
  * `getRelativeLocaleUrl`.
  * e.g. `/posts/my-post` or `/en/posts/my-post`
+ *
+ * The locale is derived from the collection the file belongs to, so English
+ * posts always resolve under `/en/` regardless of the caller.
  */
 export function getPostUrl(
   id: string,
   filePath: string | undefined,
   locale: string | undefined = config.site.lang
 ): string {
-  return getRelativeLocaleUrl(locale, `posts/${getPostSlugPath(id, filePath)}`);
+  const isEnglish = resolveContentBase(filePath) === BLOG_PATH_EN;
+  return getRelativeLocaleUrl(
+    isEnglish ? "en" : locale,
+    `posts/${getPostSlugPath(id, filePath)}`
+  );
 }

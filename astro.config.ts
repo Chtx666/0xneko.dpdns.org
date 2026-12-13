@@ -1,10 +1,6 @@
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import {
-  defineConfig,
-  envField,
-  svgoOptimizer,
-} from "astro/config";
+import { defineConfig, envField, svgoOptimizer } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
@@ -30,7 +26,8 @@ export default defineConfig({
     }),
   ],
   i18n: {
-    locales: ["zh-TW"],
+    // Keep in sync with `LOCALES` in src/i18n/locales.ts
+    locales: ["zh-TW", "en"],
     defaultLocale: "zh-TW",
     routing: {
       prefixDefaultLocale: false,
@@ -43,10 +40,7 @@ export default defineConfig({
         [remarkCollapse, { test: "Table of contents" }],
         remarkMath,
       ],
-      rehypePlugins: [
-        rehypeCallouts,
-        rehypeKatex,
-      ],
+      rehypePlugins: [rehypeCallouts, rehypeKatex],
     }),
     shikiConfig: {
       themes: { light: "min-light", dark: "night-owl" },

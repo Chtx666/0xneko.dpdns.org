@@ -1,6 +1,5 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
@@ -8,11 +7,17 @@ import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import { postFilter } from "@/utils/postFilter";
+import { getLocalizedPosts } from "@/utils/postsByLocale";
 import { getPostsByGroupCondition } from "./_utils/getPostsByGroupCondition";
 import { useTranslations } from "@/i18n";
+import { DEFAULT_LOCALE, getLocaleStaticPaths } from "@/i18n/locales";
 import config from "@/config";
 
-const locale = Astro.currentLocale ?? config.site.lang;
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = Astro.currentLocale ?? DEFAULT_LOCALE;
 
 // Redirect to 404 page if `showArchives` config is false
 const notFoundUrl = getRelativeLocaleUrl(locale, "404");
@@ -22,12 +27,12 @@ if (!config.features.showArchives && notFoundUrl) {
 
 const t = useTranslations(locale);
 
-const posts = await getCollection("posts");
+const posts = await getLocalizedPosts(locale);
 const filteredPosts = posts.filter(postFilter);
 const monthFormatter = new Intl.DateTimeFormat(locale, { month: "long" });
 ---
 
-<Layout title={`${t.pages.archivesTitle} | ${config.site.title}`}>
+<Layout title={`${t.pages.archivesTitle} | ${t.meta.title}`}>
   <Header />
 
   <Breadcrumb />

@@ -1,6 +1,10 @@
 import type { UIStrings } from "../types";
 
 export default {
+  meta: {
+    title: "0xNEKO - 一個嶄新的博客",
+    description: "它做你覺得它會做的事。",
+  },
   nav: {
     home: "首頁",
     posts: "文章",
@@ -32,6 +36,11 @@ export default {
     featured: "精選",
     recentPosts: "最新文章",
     allPosts: "所有文章",
+    intro:
+      "0xNEKO是一個個人博客網站，由Chtx666負責維護和運營。目前都在建設中。希望有內容讓你感興趣。",
+    readmePrefix: "閱讀博文或查看",
+    readmeLabel: "README",
+    readmeSuffix: "獲取更多信息。",
   },
   footer: {
     copyright: "版權所有",
@@ -64,6 +73,7 @@ export default {
     goToNextPage: "前往下一頁",
     rssFeed: "RSS 訂閱",
     pagination: "分頁導覽",
+    switchLanguage: "切換語言",
   },
   notFound: {
     title: "404 找不到頁面",

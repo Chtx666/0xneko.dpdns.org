@@ -1,13 +1,27 @@
 ---
-import { getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import config from "@/config";
+import { getEntry, render } from "astro:content";
+import { useTranslations } from "@/i18n";
+import {
+  DEFAULT_LOCALE,
+  isEnglishLocale,
+  getLocaleStaticPaths,
+} from "@/i18n/locales";
 
-const about = await getEntry("pages", "about");
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = Astro.currentLocale ?? DEFAULT_LOCALE;
+const t = useTranslations(locale);
+
+const aboutId = isEnglishLocale(locale) ? "about-en" : "about";
+const about =
+  (await getEntry("pages", aboutId)) ?? (await getEntry("pages", "about"));
 
 if (!about) {
   throw new Error(
@@ -19,7 +33,7 @@ const { Content } = await render(about);
 ---
 
 <Layout
-  title={`${about.data.title} | ${config.site.title}`}
+  title={`${about.data.title} | ${t.meta.title}`}
   description={about.data.description}
   ogImage={about.data.ogImage}
   canonicalURL={about.data.canonicalURL}

@@ -27,7 +27,7 @@ const structuredData = {
     {
       "@type": "Person",
       name: site.author,
-      ...(site.profile && { url: site.profile }),
+      ...(site.profile?.startsWith("http") && { url: site.profile }),
     },
   ],
 };

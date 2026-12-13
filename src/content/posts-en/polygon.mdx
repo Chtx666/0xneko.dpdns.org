@@ -1,0 +1,190 @@
+---
+author: Chtx666
+pubDatetime: 2026-08-29
+title: Polygon — Solution
+featured: false
+draft: false
+tags:
+  - coding
+  - OI
+  - DP
+description: "Solution."
+---
+
+## Table of contents
+
+## The Problem
+
+<div style="border:1px solid #ccc; padding:10px;">
+
+# P14360 [CSP-J 2025] Polygon
+
+## Problem Statement
+
+Little R likes playing with sticks. Little R has $n$ sticks; the $i$-th one ($1 \leq i \leq n$) has length $a_i$.
+
+Little X wants Little R to pick some of these $n$ sticks and join them end to end in any order to form a polygon. Little R does not know the condition for sticks to form a polygon, so Little X tells him directly: for $m$ sticks of lengths $l_1, l_2, \dots, l_m$, they can form a polygon if and only if $m \geq 3$ and the sum of all lengths is **greater than** twice the maximum length, that is $\sum_{i=1}^{m} l_i > 2 \times \max_{i=1}^{m} l_i$.
+
+Now that Little R knows the condition, Little X asks a harder question: how many ways are there to choose sticks so that the chosen sticks form a polygon? You need to help Little R compute the number of such choices. Two choices are different if and only if the **sets of indices** of the chosen sticks differ, i.e. there exists $1 \leq i \leq n$ such that one choice includes the $i$-th stick while the other does not. Since the answer may be large, output it modulo $998,244,353$.
+
+## Input
+
+The first line contains a positive integer $n$, the number of sticks Little R has.
+
+The second line contains $n$ positive integers $a_1, a_2, \dots, a_n$, the lengths of the sticks.
+
+## Output
+
+One line with a non-negative integer: the number of ways to choose sticks that form a polygon, modulo $998,244,353$.
+
+## Sample #1
+
+### Input #1
+
+```
+5
+1 2 3 4 5
+```
+
+### Output #1
+
+```
+9
+```
+
+## Sample #2
+
+### Input #2
+
+```
+5
+2 2 3 8 10
+```
+
+### Output #2
+
+```
+6
+```
+
+## Note
+
+### Explanation of Sample 1
+
+There are $9$ choices of sticks that form a polygon:
+1. Sticks $2, 3, 4$: sum $2 + 3 + 4 = 9$, maximum $4$;
+2. Sticks $2, 4, 5$: sum $2 + 4 + 5 = 11$, maximum $5$;
+3. Sticks $3, 4, 5$: sum $3 + 4 + 5 = 12$, maximum $5$;
+4. Sticks $1, 2, 3, 4$: sum $1 + 2 + 3 + 4 = 10$, maximum $4$;
+5. Sticks $1, 2, 3, 5$: sum $1 + 2 + 3 + 5 = 11$, maximum $5$;
+6. Sticks $1, 2, 4, 5$: sum $1 + 2 + 4 + 5 = 12$, maximum $5$;
+7. Sticks $1, 3, 4, 5$: sum $1 + 3 + 4 + 5 = 13$, maximum $5$;
+8. Sticks $2, 3, 4, 5$: sum $2 + 3 + 4 + 5 = 14$, maximum $5$;
+9. Sticks $1, 2, 3, 4, 5$: sum $1 + 2 + 3 + 4 + 5 = 15$, maximum $5$.
+
+### Explanation of Sample 2
+
+There are $6$ choices of sticks that form a polygon:
+1. Sticks $1, 2, 3$: sum $2 + 2 + 3 = 7$, maximum $3$;
+2. Sticks $3, 4, 5$: sum $3 + 8 + 10 = 21$, maximum $10$;
+3. Sticks $1, 2, 4, 5$: sum $2 + 2 + 8 + 10 = 22$, maximum $10$;
+4. Sticks $1, 3, 4, 5$: sum $2 + 3 + 8 + 10 = 23$, maximum $10$;
+5. Sticks $2, 3, 4, 5$: sum $2 + 3 + 8 + 10 = 23$, maximum $10$;
+6. Sticks $1, 2, 3, 4, 5$: sum $2 + 2 + 3 + 8 + 10 = 25$, maximum $10$.
+
+### Sample 3
+
+See **`polygon/polygon3.in`** and **`polygon/polygon3.ans`** in the contestant directory.
+
+This sample satisfies the constraints of test points $7 \sim 10$.
+
+### Sample 4
+
+See **`polygon/polygon4.in`** and **`polygon/polygon4.ans`** in the contestant directory.
+
+This sample satisfies the constraints of test points $11 \sim 14$.
+
+### Subtasks
+
+For all test data it is guaranteed that:
+- $3 \leq n \leq 5\,000$;
+- for all $1 \leq i \leq n$, $1 \leq a_i \leq 5\,000$.
+
+| Test points | $n \leq$ | $\max_{i=1}^{n} a_i \leq$ |
+| :--: | :--: | :--: |
+| $1 \sim 3$ | $3$ | $10$ |
+| $4 \sim 6$ | $10$ | $10^2$ |
+| $7 \sim 10$ | $20$ | $10^2$ |
+| $11 \sim 14$ | $500$ | $10^2$ |
+| $15 \sim 17$ | $500$ | $1$ |
+| $18 \sim 20$ | $5\,000$ | $1$ |
+| $21 \sim 25$ | $5\,000$ | $5\,000$ |
+
+</div>
+
+## The idea
+
+This is a 2025 CSP-J problem. I took it in the real contest: a DFS brute force should be good for 30 points.
+
+The polygon condition can be read as two conditions:
+
+1. The number of sticks must be at least $3$;
+2. $\sum_{i=1}^{m} l_i > 2 \times \max_{i=1}^{m} l_i$, i.e. the total length of all the other sides must exceed the longest side.
+
+Which suggests:
+
+1. sort the array $a$ first;
+2. iterate over the longest side in order, and run a DP over all sides before it, counting the choices whose sum exceeds that longest side.
+
+Maybe you have already spotted it (or not). Either way, the 0/1 knapsack template is practically shouting.
+
+So design a DP array $f$, where $f[i]$ is the number of ways for the sides before the chosen longest side to reach a total of $i$.
+
+But note (attention still impressive) that $i∈[0,sum_{i=1}^{n} a_i]$, so with the enumeration the complexity would be $O(n \times sum_{i=1}^{n} a_i)$. Both bounds are 5000, so that is a guaranteed TLE.
+
+After a discussion with ChatGPT, I had a small epiphany:
+
+Look past the surface, seek the original intent, and only then do things go your way.
+
+What was our goal in the first place?
+
+To pick out the sides whose prefix sum exceeds the longest side.
+
+If some side already exceeds $max(a_i)$, there is no point distinguishing further — just lump everything onto $max(a_i)+1$, that is, 5001.
+
+One check is all it takes.
+
+Code below.
+
+## Full-score code
+
+```cpp
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+#define int long long
+
+const int MOD = 998244353;
+
+int n;
+int a[5010];
+int f[5010];
+int ans;
+
+signed main() {
+    cin >> n;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i];
+    sort(a + 1, a + n + 1);
+    f[0] = 1;
+    for (int i = 1; i < n; i++) {
+        for (int j = 5001; j >= 0; j--)
+            f[min(5001LL, j + a[i])] = (f[min(5001LL, j + a[i])] + f[j]) % MOD;
+        for (int j = 5001; j > a[i + 1]; j--)
+            ans = (ans + f[j]) % MOD;
+    }
+    cout << ans << endl;
+    return 0;
+}
+```

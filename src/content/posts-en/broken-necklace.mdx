@@ -1,0 +1,154 @@
+---
+author: Chtx666
+pubDatetime: 2026-08-10
+title: Broken Necklace — Solution
+featured: false
+draft: false
+tags:
+  - coding
+  - OI
+  - simulation
+description: "Solution."
+---
+
+## Table of contents
+
+## The Problem
+
+<div style="border:1px solid #ccc; padding:10px;">
+
+# P1203 [IOI 1993 / USACO1.1] Broken Necklace
+
+## Problem Statement
+
+You have a necklace of $n$ red, white or blue beads, arranged in no particular order. Here are two examples with $n=29$:
+
+![](https://cdn.luogu.com.cn/upload/image_hosting/i7imvc0g.png)
+
+The first and second beads have already been marked in the picture.
+
+The necklace in picture A can be represented by the string: `brbrrrbbbrrrrrbrrbbrbbbbrrrrb`
+
+Suppose you break the necklace at some point, lay it out in a straight line, and then start collecting beads of the same colour from one end until you meet a bead of a different colour; do the same from the other end (the colour there may differ from the first). Determine where to break the necklace to collect the maximum number of beads.
+
+For example, in the necklace in picture A, breaking between bead $9$ and bead $10$, or between bead $24$ and bead $25$, collects $8$ beads.
+
+Strings representing necklaces that contain white beads will use three symbols: `r`, `b`, `w`.
+
+Write a program to determine the maximum number of beads that can be collected from a given necklace.
+
+> [!info] What is a white bead?
+>
+> Some necklaces also contain white beads (as shown in picture B).
+>
+> When collecting beads, a white bead encountered can be treated as either red or blue.
+
+## Input
+
+The first line contains a positive integer $n$, the number of beads.
+
+The second line contains a string of length $n$; each character is `r`, `b` or `w`.
+
+## Output
+
+One line with an integer: the maximum number of beads that can be collected from the given necklace.
+
+## Sample #1
+
+### Input #1
+
+```
+29
+wwwbbrwrbrbrrbrbrwrwwrbwrwrrb
+
+```
+
+### Output #1
+
+```
+11
+```
+
+## Note
+
+**【Constraints】**
+
+For $100\%$ of the data, $3\le n \le 350$.
+
+Statement translated from NOCOW.
+
+USACO Training Section 1.1
+
+</div>
+
+## The idea
+
+OK, brothers, we're doing problems today. USACO has finally stopped raising cows after all these years.
+
+The constraints go up to 350, so brute force it is.
+
+Once the necklace is broken, what actually happens is that, while the colours match, the beads spread outward from the break point. White beads need special handling.
+
+Notes:
+
+1. The problem requires the beads at one end to share a colour, so white must be handled specially and cannot be recorded as the current end's colour, otherwise $R \rightarrow W \rightarrow B$ would be judged legal;
+2. When the combined length of both ends exceeds $n$, take $n$.
+
+## Code
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+int n;
+string s;
+int maxi;
+
+int Spread(int pos) {
+    int len = 0;
+    int last;
+
+    last = pos;
+    len++;
+    for (int i = pos + 1; len < n; i++) {
+        int t = i % n;
+        if (s[t] == s[last] || s[t] == 'w' || s[last] == 'w') {
+            len++;
+            if (s[t] != 'w' && s[last] == 'w')
+                last = t;
+            continue;
+        }
+        break;
+    }
+
+    last = pos - 1;
+    if (last < 0)
+        last += n;
+    len++;
+    for (int i = pos - 2; len < n; i--) {
+        int t = i;
+        if (t < 0)
+            t += n;
+        if (s[t] == s[last] || s[t] == 'w' || s[last] == 'w') {
+            len++;
+            if (s[t] != 'w' && s[last] == 'w')
+                last = t;
+            continue;
+        }
+        break;
+    }
+
+    return min(len, n);
+}
+
+int main() {
+    cin >> n >> s;
+    for (int i = 0; i < n; i++)
+        maxi = max(maxi, Spread(i));
+    cout << maxi << endl;
+    return 0;
+}
+```
+
+No difficulty at all, but plenty of traps. I still got it in one submission (in reality I had AI debug it several times).

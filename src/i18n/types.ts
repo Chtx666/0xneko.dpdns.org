@@ -1,4 +1,9 @@
 export interface UIStrings {
+  /** Site-wide metadata that varies per language. */
+  meta: {
+    title: string;
+    description: string;
+  };
   nav: {
     home: string;
     posts: string;
@@ -30,6 +35,10 @@ export interface UIStrings {
     featured: string;
     recentPosts: string;
     allPosts: string;
+    intro: string;
+    readmePrefix: string;
+    readmeLabel: string;
+    readmeSuffix: string;
   };
   footer: {
     copyright: string;
@@ -62,6 +71,7 @@ export interface UIStrings {
     goToNextPage: string;
     rssFeed: string;
     pagination: string;
+    switchLanguage: string;
   };
   notFound: {
     title: string;
