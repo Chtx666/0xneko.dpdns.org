@@ -3,7 +3,7 @@ import { defineAstroPaperConfig } from "@/types/config.ts";
 export default defineAstroPaperConfig({
   site: {
     url: "https://0xneko.dpdns.org/",
-    title: "0xNEKO - 一個嶄新的博客",
+    title: "0xNEKO - 一個嶄新的部落格",
     description: "它做你覺得它會做的事。",
     author: "Chtx666",
     profile: "你需要找到我的時候，會出現的。",

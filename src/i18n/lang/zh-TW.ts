@@ -2,7 +2,7 @@ import type { UIStrings } from "../types";
 
 export default {
   meta: {
-    title: "0xNEKO - 一個嶄新的博客",
+    title: "0xNEKO - 一個嶄新的部落格",
     description: "它做你覺得它會做的事。",
   },
   nav: {
@@ -37,10 +37,10 @@ export default {
     recentPosts: "最新文章",
     allPosts: "所有文章",
     intro:
-      "0xNEKO是一個個人博客網站，由Chtx666負責維護和運營。目前都在建設中。希望有內容讓你感興趣。",
+      "0xNEKO 是由 Chtx666 維護的個人部落格，目前仍在持續建設中。希望這裡有值得你停留的內容。",
     readmePrefix: "閱讀博文或查看",
     readmeLabel: "README",
-    readmeSuffix: "獲取更多信息。",
+    readmeSuffix: "瞭解更多資訊。",
   },
   footer: {
     copyright: "版權所有",

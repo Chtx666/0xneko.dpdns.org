@@ -12,7 +12,7 @@ export const DEFAULT_LOCALE: Locale = "zh-TW";
 
 /** Short label shown in the header language switcher. */
 export const LOCALE_LABELS: Record<Locale, string> = {
-  "zh-TW": "中文",
+  "zh-TW": "繁中",
   en: "EN",
 };
 
