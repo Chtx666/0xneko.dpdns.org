@@ -2,15 +2,15 @@
 
 # 0xNEKO
 
-**A minimal, responsive and SEO-friendly blog built with Astro.**
+**A personal space for code, ideas, and everything in between.**
 
-[![Astro](https://img.shields.io/badge/Astro-7.x-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.x-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Deploy](https://img.shields.io/badge/Deploy-GitHub_Pages-success)](https://github.com/Chtx666/0xneko.dpdns.org/actions)
+[![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Deploy](https://github.com/Chtx666/0xneko.dpdns.org/actions/workflows/deploy.yml/badge.svg)](https://github.com/Chtx666/0xneko.dpdns.org/actions/workflows/deploy.yml)
 
-🔗 **Live Site:** [https://0xneko.dpdns.org](https://0xneko.dpdns.org)
+[**Visit 0xNEKO →**](https://0xneko.dpdns.org)
 
 </div>
 
@@ -18,127 +18,137 @@
 
 ## About
 
-0xNEKO is a personal blog focused on **competitive programming (OI) solutions** and software development notes, built on top of [AstroPaper](https://github.com/satnaing/astro-paper).
+**0xNEKO** is my personal blog — a place to document what I build, learn, read, and think about.
+
+Its writing ranges from competitive programming and software development to literature, philosophy, and observations of everyday life. The site is built with [Astro](https://astro.build/) and adapted from [AstroPaper](https://github.com/satnaing/astro-paper), with a focus on a quiet reading experience, fast delivery, and maintainable content.
+
+## What you'll find
+
+- **Programming & OI** — problem-solving notes, algorithms, and technical experiments.
+- **Software development** — tools, workflows, Linux, and things learned while building projects.
+- **Literature & philosophy** — essays, short writing, and questions about people and society.
+
+The blog is a work in progress; its content and structure evolve over time.
 
 ## Features
 
-- ✅ Type-safe frontmatter with Zod schema
-- 🌙 Light / dark mode with theme persistence
-- 🔍 Full-text search powered by [Pagefind](https://pagefind.app/)
-- 📈 Dynamic Open Graph image generation
-- 🧮 KaTeX math rendering via `remark-math` / `rehype-katex`
-- 🗂 Auto-generated table of contents
-- 📡 RSS feed & sitemap
-- 🌐 i18n-ready (default `zh-TW`)
-- 🔤 Self-hosted `Taipei Sans TC Beta` font (no external font requests)
-- ♿ Accessible, responsive, SEO-friendly
-- ⚡ Zero-JS static output, Lighthouse 100/100
+- **Bilingual content** — Traditional Chinese (\`zh-TW\`) and English, with locale-aware routes and a language switcher.
+- **Fast full-text search** — powered by [Pagefind](https://pagefind.app/).
+- **Readable technical writing** — Markdown and MDX, syntax highlighting, callouts, and KaTeX mathematics.
+- **Dynamic social previews** — per-post Open Graph images generated with Satori and Sharp.
+- **Reading navigation** — table of contents, tags, archives, pagination, and adjacent-post links.
+- **Theme controls** — persistent light and dark modes.
+- **Feeds and discovery** — RSS feed, sitemap, and SEO metadata.
+- **Responsive and accessible UI** — keyboard-friendly navigation and layouts for different screen sizes.
+- **Static deployment** — generated pages served through GitHub Pages; no application server is required.
 
-## Tech Stack
+## Tech stack
 
-| Technology                                                          | Purpose              |
-| ------------------------------------------------------------------- | -------------------- |
-| [Astro](https://astro.build/)                                       | Static site framework |
-| [AstroPaper](https://github.com/satnaing/astro-paper)               | Blog theme           |
-| [TypeScript](https://www.typescriptlang.org/)                       | Type safety          |
-| [Tailwind CSS](https://tailwindcss.com/)                            | Styling              |
-| [Pagefind](https://pagefind.app/)                                   | Search               |
-| [KaTeX](https://katex.org/)                                         | Math rendering       |
-| [Satori](https://github.com/vercel/satori) + [Sharp](https://sharp.pixelplumbing.com/) | OG image generation  |
-| GitHub Actions                                                      | CI / CD              |
-| GitHub Pages                                                        | Hosting              |
+| Technology | Role |
+| --- | --- |
+| [Astro](https://astro.build/) | Static site framework |
+| [AstroPaper](https://github.com/satnaing/astro-paper) | Original blog theme and foundation |
+| [TypeScript](https://www.typescriptlang.org/) | Type-safe application code |
+| [Tailwind CSS](https://tailwindcss.com/) | Styling |
+| [Pagefind](https://pagefind.app/) | Build-time full-text search |
+| [KaTeX](https://katex.org/) | Mathematical typesetting |
+| [Shiki](https://shiki.style/) | Code syntax highlighting |
+| [Satori](https://github.com/vercel/satori) + [Sharp](https://sharp.pixelplumbing.com/) | Open Graph image generation |
+| GitHub Actions + GitHub Pages | CI and deployment |
 
-## Getting Started
+## Run locally
 
-### Prerequisites
+### Requirements
 
-- [Node.js](https://nodejs.org/) `>= 22.12.0`
-- A package manager (`npm`, `pnpm`, or `yarn`)
+- [Node.js](https://nodejs.org/) **22.12.0 or later**
+- [pnpm](https://pnpm.io/) (the repository's CI uses pnpm)
 
-### Installation
+### Setup
 
-```bash
-# Clone the repository
+\`\`\`bash
 git clone https://github.com/Chtx666/0xneko.dpdns.org.git
 cd 0xneko.dpdns.org
 
-# Install dependencies
-npm install
-```
+pnpm install
+pnpm dev
+\`\`\`
 
-### Development
+Open [http://localhost:4321](http://localhost:4321).
 
-```bash
-npm run dev
-```
+### Available scripts
 
-Open [http://localhost:4321](http://localhost:4321) to view the site. Changes hot-reload automatically.
+| Command | Description |
+| --- | --- |
+| \`pnpm dev\` | Start the local development server |
+| \`pnpm build\` | Run Astro checks, build the site, and generate the Pagefind search index |
+| \`pnpm preview\` | Preview the production build locally |
+| \`pnpm lint\` | Run ESLint |
+| \`pnpm format:check\` | Check formatting with Prettier |
+| \`pnpm format\` | Format the codebase |
+| \`pnpm sync\` | Synchronize Astro types and generated content types |
 
-### Production Build
+> **Note:** Search indexing is part of the production build. Run \`pnpm build\` at least once if you want to test search locally.
 
-```bash
-npm run build      # astro check && astro build && pagefind
-npm run preview    # preview the built output
-```
+## Project structure
 
-## Project Structure
-
-```text
+\`\`\`text
 .
-├── src
-│   ├── assets          # icons & images
-│   ├── components      # reusable UI components
-│   ├── content
-│   │   ├── pages       # static pages (e.g. about)
-│   │   └── posts       # blog posts (.md / .mdx)
-│   ├── i18n            # translations
-│   ├── layouts         # page layouts
-│   ├── pages           # route definitions
-│   ├── scripts         # client-side scripts
-│   ├── styles          # global / theme / typography CSS
-│   ├── types           # TypeScript type definitions
-│   └── utils           # helper functions
-├── public              # static assets (fonts, favicon, OG image)
-├── astro-paper.config.ts  # site configuration
-├── astro.config.ts        # Astro configuration
-└── package.json
-```
+├── public/                  # Static assets, fonts, favicon, and images
+├── src/
+│   ├── assets/              # Icons and image assets
+│   ├── components/          # Reusable Astro components
+│   ├── content/
+│   │   ├── posts/           # Traditional Chinese posts
+│   │   ├── posts-en/        # English posts
+│   │   └── pages/           # Static content pages
+│   ├── i18n/                # Locale definitions and translations
+│   ├── layouts/             # Shared page layouts
+│   ├── pages/               # File-based routes
+│   ├── scripts/             # Client-side behavior
+│   ├── styles/              # Global, theme, and typography styles
+│   └── utils/               # Content and routing utilities
+├── astro-paper.config.ts    # Site identity and feature configuration
+├── astro.config.ts          # Astro, Markdown, and integration setup
+└── package.json             # Scripts and dependencies
+\`\`\`
 
-## Writing a Post
+## Writing posts
 
-Create a new Markdown file under `src/content/posts/`, e.g. `hello-world.md`:
+Add a \`.md\` or \`.mdx\` file to the appropriate content directory:
 
-```markdown
+- Traditional Chinese: \`src/content/posts/\`
+- English: \`src/content/posts-en/\`
+
+A minimal post looks like this:
+
+\`\`\`md
 ---
-title: "Hello World"
-pubDatetime: 2026-08-15T12:00:00Z
-description: "A short description shown in cards."
+title: "A new note"
+pubDatetime: 2026-12-19
+description: "A short summary of the post."
 tags:
-  - coding
-  - OI
+  - programming
 ---
 
-Post content goes here. Markdown and KaTeX (`$...$`) are supported.
-```
+Write your post here. Markdown, MDX, code blocks, and KaTeX are supported.
+\`\`\`
 
-Posts are automatically picked up — no other registration is required. A table of contents, share links, and an OG image are generated for each post.
+The content schema also supports fields such as \`author\`, \`featured\`, \`draft\`, \`modDatetime\`, and \`ogImage\`. Posts are discovered automatically from their respective directories.
 
 ## Deployment
 
-The site is automatically built and deployed to GitHub Pages via the workflow at [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on every push to `main`.
+The \`Deploy to GitHub Pages\` workflow builds and deploys the \`main\` branch on every push. It can also be started manually from the **Actions** tab.
 
-To deploy your own copy:
+The repository's CI workflow checks pull requests by running linting, formatting checks, and a production build.
 
-1. Fork this repository.
-2. In the repository settings, enable **Pages → Source: GitHub Actions**.
-3. Update `site.url` in `astro-paper.config.ts`.
-4. Push to `main`.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE), based on [AstroPaper](https://github.com/satnaing/astro-paper) © [Sat Naing](https://satna.ing).
+The canonical site URL and most blog features are configured in \`astro-paper.config.ts\`. Locale routing and Markdown processing are configured in \`astro.config.ts\`.
 
 ## Acknowledgements
 
-- [AstroPaper](https://github.com/satnaing/astro-paper) — the blog theme this project is built on
-- [Astro](https://astro.build/) — the underlying framework
+- [AstroPaper](https://github.com/satnaing/astro-paper) — the foundation this site is adapted from.
+- [Astro](https://astro.build/) — the framework powering the site.
+- The maintainers of the open-source tools listed above.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). The upstream AstroPaper project is credited to its original author, [Sat Naing](https://satna.ing).
