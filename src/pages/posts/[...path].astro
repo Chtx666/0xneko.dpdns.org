@@ -1,0 +1,16 @@
+---
+import LegacyRedirect from "@/components/LegacyRedirect.astro";
+import { getLegacyPostRoutes } from "@/utils/legacyRoutes";
+
+export async function getStaticPaths() {
+  const routes = await getLegacyPostRoutes();
+  return routes.map(({ path, targets }) => ({
+    params: { path },
+    props: { targets },
+  }));
+}
+
+const { targets } = Astro.props;
+---
+
+<LegacyRedirect {targets} />

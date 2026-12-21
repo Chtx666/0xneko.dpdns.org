@@ -102,9 +102,8 @@ pnpm dev
 │   ├── assets/              # 圖示與圖片資源
 │   ├── components/          # 可重複使用的 Astro 元件
 │   ├── content/
-│   │   ├── posts/           # 繁體中文文章
-│   │   ├── posts-en/        # 英文文章
-│   │   └── pages/           # 靜態內容頁面
+│   │   ├── posts/<locale>/  # 各語言文章，每語言一個目錄
+│   │   └── pages/<locale>/  # 各語言靜態頁面，每語言一個目錄
 │   ├── i18n/                # 語系定義與翻譯
 │   ├── layouts/             # 共用頁面版型
 │   ├── pages/               # 檔案式路由
@@ -120,8 +119,10 @@ pnpm dev
 
 在對應的內容目錄新增 \`.md\` 或 \`.mdx\` 檔案：
 
-- 繁體中文：\`src/content/posts/\`
-- 英文：\`src/content/posts-en/\`
+- 繁體中文：\`src/content/posts/zh-tw/\`
+- 英文：\`src/content/posts/en/\`
+
+每個語言都有自己的網址前綴（\`/zh-tw/\`、\`/en/\`），\`/\` 直接顯示預設語言（繁體中文）的首頁。新增語言時，在 \`src/i18n/lang/\` 加入 \`<locale>.ts\`、在 \`src/i18n/locales.ts\` 登記，並在 \`src/content/posts/\` 與 \`src/content/pages/\` 建立同名目錄即可。
 
 最基本的文章格式如下：
 

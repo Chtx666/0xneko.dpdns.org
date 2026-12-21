@@ -1,4 +1,5 @@
 import type { UIStrings } from "./types";
+import { LOCALES } from "./locales";
 
 export { tplStr } from "./format";
 
@@ -12,7 +13,11 @@ for (const [path, mod] of Object.entries(modules)) {
   translations[locale] = mod.default;
 }
 
-/** Returns UI strings for the given locale, falling back to English. */
-export function useTranslations(locale: string = "en"): UIStrings {
-  return translations[locale] ?? translations["en"];
+/**
+ * UI strings for the given locale.
+ * Falls back to the first registered language when the locale is unknown
+ * (e.g. the language entry page at `/`).
+ */
+export function useTranslations(locale?: string): UIStrings {
+  return translations[locale ?? ""] ?? translations[LOCALES[0]];
 }

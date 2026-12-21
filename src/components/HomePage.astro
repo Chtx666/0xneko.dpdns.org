@@ -9,28 +9,32 @@ import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { getLocalizedPosts } from "@/utils/postsByLocale";
+import { getLocaleFileUrl } from "@/utils/localeUrl";
+import { getPostsForLocale } from "@/utils/postsByLocale";
 import { useTranslations } from "@/i18n";
-import { DEFAULT_LOCALE, getLocaleStaticPaths } from "@/i18n/locales";
+import { resolveLocale } from "@/i18n/locales";
 import config from "@/config";
 
-export function getStaticPaths() {
-  return getLocaleStaticPaths();
-}
+type Props = {
+  /** Language of the page being rendered. */
+  locale: string;
+  /** Overrides the self-referencing canonical (used by the root alias). */
+  canonicalURL?: string;
+};
 
 const { socials, posts: postsConfig } = config;
 
-const locale = Astro.currentLocale ?? DEFAULT_LOCALE;
+const locale = resolveLocale(Astro.props.locale);
 const t = useTranslations(locale);
 
-const posts = await getLocalizedPosts(locale);
+const posts = await getPostsForLocale(locale);
 const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
 ---
 
-<Layout>
+<Layout canonicalURL={Astro.props.canonicalURL}>
   <Header />
   <main
     id="main-content"
@@ -44,7 +48,7 @@ const homePath = getRelativeLocaleUrl(locale, "");
       </h1>
       <a
         target="_blank"
-        href={getRelativeLocaleUrl(locale, "rss.xml")}
+        href={getLocaleFileUrl(locale, "rss.xml")}
         class="inline-block"
         aria-label={t.a11y.rssFeed}
         title={t.a11y.rssFeed}

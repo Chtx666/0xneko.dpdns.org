@@ -4,28 +4,26 @@ import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import { getEntry, render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import { useTranslations } from "@/i18n";
-import {
-  DEFAULT_LOCALE,
-  isEnglishLocale,
-  getLocaleStaticPaths,
-} from "@/i18n/locales";
+import { getLocaleStaticPaths, resolveLocale } from "@/i18n/locales";
 
 export function getStaticPaths() {
   return getLocaleStaticPaths();
 }
 
-const locale = Astro.currentLocale ?? DEFAULT_LOCALE;
+const locale = resolveLocale(Astro.currentLocale ?? Astro.params.locale);
 const t = useTranslations(locale);
 
-const aboutId = isEnglishLocale(locale) ? "about-en" : "about";
-const about =
-  (await getEntry("pages", aboutId)) ?? (await getEntry("pages", "about"));
+// Pages are stored per language: `src/content/pages/<locale>/about.md`.
+// Look up by file path because entry ids are slugified by the glob loader
+// (`zh-TW/about` → `zh-tw/about`).
+const pages = await getCollection("pages");
+const about = pages.find(page => page.filePath?.includes(`/${locale}/about.`));
 
 if (!about) {
   throw new Error(
-    "Missing content entry: `about.md` or `about.mdx` in `src/content/pages/`"
+    `Missing content entry: src/content/pages/${locale}/about.md`
   );
 }
 

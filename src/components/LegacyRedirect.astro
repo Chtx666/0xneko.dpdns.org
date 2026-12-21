@@ -1,0 +1,87 @@
+---
+import { htmlLang, resolveLocale } from "@/i18n/locales";
+
+/**
+ * Stub page for URLs that existed before every language got its own prefix.
+ * No server-side redirect is possible on a static host, so this page
+ * redirects with a meta refresh and picks the best language with JS.
+ */
+type Props = {
+  /** Language code → URL the visitor should land on. */
+  targets: Record<string, string>;
+};
+
+const { targets } = Astro.props;
+const entries = Object.entries(targets);
+const primary = entries[0]?.[1] ?? "/";
+const absolute = new URL(primary, Astro.site ?? Astro.url).href;
+const targetsJson = JSON.stringify(Object.fromEntries(entries));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={absolute} />
+    <meta http-equiv="refresh" content={`0; url=${primary}`} />
+    {
+      entries.map(([locale, href]) => (
+        <link
+          rel="alternate"
+          hreflang={htmlLang(resolveLocale(locale))}
+          href={new URL(href, Astro.site ?? Astro.url).href}
+        />
+      ))
+    }
+  </head>
+  <body>
+    <p>
+      Redirecting to <a href={primary}>{primary}</a>…
+    </p>
+    <ul>
+      {
+        entries.map(([locale, href]) => (
+          <li>
+            <a
+              href={href}
+              hreflang={htmlLang(resolveLocale(locale))}
+              lang={htmlLang(resolveLocale(locale))}
+            >
+              {locale}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <script
+      is:inline
+      set:html={`
+      (function () {
+        var targets = ${targetsJson};
+        var locales = Object.keys(targets);
+        var prefs = (navigator.languages && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || ""]
+        ).map(function (l) { return (l || "").toLowerCase(); });
+
+        var pick = null;
+        for (var i = 0; i < prefs.length && !pick; i++) {
+          for (var j = 0; j < locales.length && !pick; j++) {
+            if (prefs[i] === locales[j].toLowerCase()) pick = locales[j];
+          }
+        }
+        for (var i = 0; i < prefs.length && !pick; i++) {
+          for (var j = 0; j < locales.length && !pick; j++) {
+            if (prefs[i].split("-")[0] === locales[j].toLowerCase().split("-")[0]) pick = locales[j];
+          }
+        }
+
+        location.replace(targets[pick] || targets[locales[0]]);
+      })();
+    `}
+    />
+  </body>
+</html>

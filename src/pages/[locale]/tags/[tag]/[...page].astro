@@ -9,24 +9,24 @@ import Footer from "@/components/Footer.astro";
 import Pagination from "@/components/Pagination.astro";
 import { getUniqueTags } from "@/utils/getUniqueTags";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { getLocalizedPosts } from "@/utils/postsByLocale";
+import { getPostsForLocale } from "@/utils/postsByLocale";
 import { slugifyAll } from "@/utils/slugify";
 import { useTranslations } from "@/i18n";
-import { DEFAULT_LOCALE, LOCALES, toLocaleParam } from "@/i18n/locales";
+import { LOCALES, resolveLocale } from "@/i18n/locales";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import config from "@/config";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const perLocale = await Promise.all(
     LOCALES.map(async locale => ({
       locale,
-      posts: (await getLocalizedPosts(locale)).filter(
+      posts: (await getPostsForLocale(locale)).filter(
         ({ data }) => !data.draft
       ),
     }))
   );
 
   return perLocale.flatMap(({ locale, posts }) => {
-    const prefixed = toLocaleParam(locale);
     const tags = getUniqueTags(posts);
 
     return tags.flatMap(({ tag, tagName }) => {
@@ -35,7 +35,7 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
       );
 
       return paginate(tagPosts, {
-        params: { tag, ...(prefixed ? { locale: prefixed } : {}) },
+        params: { tag, locale },
         props: { tagName },
         pageSize: config.posts.perPage,
       });
@@ -45,12 +45,35 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 
 const { page, tagName } = Astro.props;
 
-const locale = Astro.currentLocale ?? DEFAULT_LOCALE;
+const locale = resolveLocale(Astro.currentLocale ?? Astro.params.locale);
 const t = useTranslations(locale);
+
+// Switcher target per language: the same tag there if it exists,
+// otherwise that language's tag index.
+const tagSlug = Astro.params.tag ?? "";
+const langAlternates = Object.fromEntries(
+  await Promise.all(
+    LOCALES.map(async l => {
+      const tagPosts = getSortedPosts(
+        (await getPostsForLocale(l)).filter(({ data }) =>
+          slugifyAll(data.tags).includes(tagSlug)
+        )
+      );
+      if (tagPosts.length === 0) return [l, getRelativeLocaleUrl(l, "tags")];
+
+      const lastPage = Math.ceil(tagPosts.length / config.posts.perPage);
+      const onPage =
+        page.currentPage > 1 && page.currentPage <= lastPage
+          ? `tags/${tagSlug}/${page.currentPage}`
+          : `tags/${tagSlug}`;
+      return [l, getRelativeLocaleUrl(l, onPage)];
+    })
+  )
+);
 ---
 
 <Layout title={`${t.pages.tagTitle}: ${tagName} | ${t.meta.title}`}>
-  <Header />
+  <Header langAlternates={langAlternates} />
 
   <Breadcrumb />
 

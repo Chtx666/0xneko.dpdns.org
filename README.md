@@ -48,17 +48,17 @@ The blog is a work in progress; its content and structure evolve over time.
 
 ## Tech stack
 
-| Technology | Role |
-| --- | --- |
-| [Astro](https://astro.build/) | Static site framework |
-| [AstroPaper](https://github.com/satnaing/astro-paper) | Original blog theme and foundation |
-| [TypeScript](https://www.typescriptlang.org/) | Type-safe application code |
-| [Tailwind CSS](https://tailwindcss.com/) | Styling |
-| [Pagefind](https://pagefind.app/) | Build-time full-text search |
-| [KaTeX](https://katex.org/) | Mathematical typesetting |
-| [Shiki](https://shiki.style/) | Code syntax highlighting |
-| [Satori](https://github.com/vercel/satori) + [Sharp](https://sharp.pixelplumbing.com/) | Open Graph image generation |
-| GitHub Actions + GitHub Pages | CI and deployment |
+| Technology                                                                             | Role                               |
+| -------------------------------------------------------------------------------------- | ---------------------------------- |
+| [Astro](https://astro.build/)                                                          | Static site framework              |
+| [AstroPaper](https://github.com/satnaing/astro-paper)                                  | Original blog theme and foundation |
+| [TypeScript](https://www.typescriptlang.org/)                                          | Type-safe application code         |
+| [Tailwind CSS](https://tailwindcss.com/)                                               | Styling                            |
+| [Pagefind](https://pagefind.app/)                                                      | Build-time full-text search        |
+| [KaTeX](https://katex.org/)                                                            | Mathematical typesetting           |
+| [Shiki](https://shiki.style/)                                                          | Code syntax highlighting           |
+| [Satori](https://github.com/vercel/satori) + [Sharp](https://sharp.pixelplumbing.com/) | Open Graph image generation        |
+| GitHub Actions + GitHub Pages                                                          | CI and deployment                  |
 
 ## Run locally
 
@@ -81,15 +81,15 @@ Open [http://localhost:4321](http://localhost:4321).
 
 ### Available scripts
 
-| Command | Description |
-| --- | --- |
-| \`pnpm dev\` | Start the local development server |
-| \`pnpm build\` | Run Astro checks, build the site, and generate the Pagefind search index |
-| \`pnpm preview\` | Preview the production build locally |
-| \`pnpm lint\` | Run ESLint |
-| \`pnpm format:check\` | Check formatting with Prettier |
-| \`pnpm format\` | Format the codebase |
-| \`pnpm sync\` | Synchronize Astro types and generated content types |
+| Command               | Description                                                              |
+| --------------------- | ------------------------------------------------------------------------ |
+| \`pnpm dev\`          | Start the local development server                                       |
+| \`pnpm build\`        | Run Astro checks, build the site, and generate the Pagefind search index |
+| \`pnpm preview\`      | Preview the production build locally                                     |
+| \`pnpm lint\`         | Run ESLint                                                               |
+| \`pnpm format:check\` | Check formatting with Prettier                                           |
+| \`pnpm format\`       | Format the codebase                                                      |
+| \`pnpm sync\`         | Synchronize Astro types and generated content types                      |
 
 > **Note:** Search indexing is part of the production build. Run \`pnpm build\` at least once if you want to test search locally.
 
@@ -97,41 +97,45 @@ Open [http://localhost:4321](http://localhost:4321).
 
 \`\`\`text
 .
-├── public/                  # Static assets, fonts, favicon, and images
+├── public/ # Static assets, fonts, favicon, and images
 ├── src/
-│   ├── assets/              # Icons and image assets
-│   ├── components/          # Reusable Astro components
-│   ├── content/
-│   │   ├── posts/           # Traditional Chinese posts
-│   │   ├── posts-en/        # English posts
-│   │   └── pages/           # Static content pages
-│   ├── i18n/                # Locale definitions and translations
-│   ├── layouts/             # Shared page layouts
-│   ├── pages/               # File-based routes
-│   ├── scripts/             # Client-side behavior
-│   ├── styles/              # Global, theme, and typography styles
-│   └── utils/               # Content and routing utilities
-├── astro-paper.config.ts    # Site identity and feature configuration
-├── astro.config.ts          # Astro, Markdown, and integration setup
-└── package.json             # Scripts and dependencies
+│ ├── assets/ # Icons and image assets
+│ ├── components/ # Reusable Astro components
+│ ├── content/
+│ │ ├── posts/<locale>/ # Posts, one directory per language
+│ │ └── pages/<locale>/ # Static pages, one directory per language
+│ ├── i18n/ # Locale definitions and translations
+│ ├── layouts/ # Shared page layouts
+│ ├── pages/ # File-based routes
+│ ├── scripts/ # Client-side behavior
+│ ├── styles/ # Global, theme, and typography styles
+│ └── utils/ # Content and routing utilities
+├── astro-paper.config.ts # Site identity and feature configuration
+├── astro.config.ts # Astro, Markdown, and integration setup
+└── package.json # Scripts and dependencies
 \`\`\`
 
 ## Writing posts
 
 Add a \`.md\` or \`.mdx\` file to the appropriate content directory:
 
-- Traditional Chinese: \`src/content/posts/\`
-- English: \`src/content/posts-en/\`
+- Traditional Chinese: \`src/content/posts/zh-tw/\`
+- English: \`src/content/posts/en/\`
+
+Each language lives under its own URL prefix (\`/zh-tw/\`, \`/en/\`), and \`/\` renders the default language's home page. To add a language, add \`src/i18n/lang/<locale>.ts\`, list the locale in \`src/i18n/locales.ts\`, and add matching directories under \`src/content/posts/\` and \`src/content/pages/\`.
 
 A minimal post looks like this:
 
 \`\`\`md
 ---
+
 title: "A new note"
 pubDatetime: 2026-12-19
 description: "A short summary of the post."
 tags:
-  - programming
+
+- programming
+
 ---
 
 Write your post here. Markdown, MDX, code blocks, and KaTeX are supported.

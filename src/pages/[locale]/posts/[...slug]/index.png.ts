@@ -4,9 +4,9 @@ import { resolve } from "node:path";
 import satori from "satori";
 import sharp from "sharp";
 import { getPostSlug } from "@/utils/getPostPaths";
-import { getLocalizedPosts } from "@/utils/postsByLocale";
+import { getPostsForLocale } from "@/utils/postsByLocale";
 import { useTranslations } from "@/i18n";
-import { LOCALES, toLocaleParam } from "@/i18n/locales";
+import { LOCALES } from "@/i18n/locales";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -17,19 +17,18 @@ export async function getStaticPaths() {
   const perLocale = await Promise.all(
     LOCALES.map(async locale => ({
       locale,
-      posts: (await getLocalizedPosts(locale)).filter(
+      posts: (await getPostsForLocale(locale)).filter(
         ({ data }) => !data.draft && !data.ogImage
       ),
     }))
   );
 
-  return perLocale.flatMap(({ locale, posts }) => {
-    const prefixed = toLocaleParam(locale);
-    return posts.map(post => ({
-      params: { locale: prefixed, slug: getPostSlug(post.id, post.filePath) },
+  return perLocale.flatMap(({ locale, posts }) =>
+    posts.map(post => ({
+      params: { locale, slug: getPostSlug(post.id, post.filePath) },
       props: { post, locale },
-    }));
-  });
+    }))
+  );
 }
 
 export const GET: APIRoute = async ({ props, url: _url }) => {

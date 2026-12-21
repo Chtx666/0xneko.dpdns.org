@@ -1,29 +1,26 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { BLOG_PATH, BLOG_PATH_EN } from "@/content.config";
+import { BLOG_PATH } from "@/content.config";
 import { slugifyStr } from "./slugify";
-import config from "@/config";
+import { isLocale, type Locale } from "@/i18n/locales";
 
-/**
- * Picks the content root a post's file lives in.
- * `posts-en` is checked first because `posts` is a prefix of it.
- */
-function resolveContentBase(filePath: string | undefined): string {
-  return filePath?.includes(BLOG_PATH_EN) ? BLOG_PATH_EN : BLOG_PATH;
+/** Path of a content file relative to its collection root, split in segments. */
+function getRelativeSegments(filePath: string | undefined): string[] {
+  return filePath?.replace(BLOG_PATH, "").split("/").filter(Boolean) ?? [];
 }
 
-function getPostPathSegments(
-  filePath: string | undefined,
-  base: string = BLOG_PATH
-): string[] {
-  return (
-    filePath
-      ?.replace(base, "")
-      .split("/")
-      .filter(path => path !== "")
-      .filter(path => !path.startsWith("_"))
-      .slice(0, -1)
-      .map(segment => slugifyStr(segment)) ?? []
-  );
+/**
+ * Language of a post = the first directory under `src/content/posts`.
+ * Throws when a post sits outside a language directory, which would
+ * otherwise silently produce a locale-less URL.
+ */
+export function getPostLocale(filePath: string | undefined): Locale {
+  const first = getRelativeSegments(filePath)[0];
+  if (!isLocale(first)) {
+    throw new Error(
+      `Post must live in a language directory (src/content/posts/<locale>/…): ${filePath}`
+    );
+  }
+  return first;
 }
 
 function getIdSlug(id: string): string {
@@ -32,17 +29,19 @@ function getIdSlug(id: string): string {
 }
 
 function getPostSlugPath(id: string, filePath: string | undefined): string {
-  const base = resolveContentBase(filePath);
-  const pathSegments = getPostPathSegments(filePath, base);
+  // Directory segments below the language folder, minus the file name itself.
+  const subDirs = getRelativeSegments(filePath)
+    .slice(1, -1)
+    .filter(segment => !segment.startsWith("_"))
+    .map(segment => slugifyStr(segment));
+
   const slug = getIdSlug(id);
-  return pathSegments.length > 0
-    ? [...pathSegments, slug].join("/")
-    : String(slug);
+  return subDirs.length > 0 ? [...subDirs, slug].join("/") : String(slug);
 }
 
 /**
  * Returns the slug-only path for use as a route param in `getStaticPaths`.
- * No base prefix, no locale — Astro handles those at a higher level.
+ * Language prefix excluded — Astro adds it from the `[locale]` segment.
  * e.g. `/examples/my-post`
  */
 export function getPostSlug(id: string, filePath: string | undefined): string {
@@ -51,21 +50,12 @@ export function getPostSlug(id: string, filePath: string | undefined): string {
 
 /**
  * Returns a fully navigable URL for use in `<a href>` and RSS links.
- * Applies both locale routing and the configured Astro base via
- * `getRelativeLocaleUrl`.
- * e.g. `/posts/my-post` or `/en/posts/my-post`
- *
- * The locale is derived from the collection the file belongs to, so English
- * posts always resolve under `/en/` regardless of the caller.
+ * The locale always comes from the post's own directory.
+ * e.g. `/zh-TW/posts/my-post` or `/en/posts/my-post`
  */
-export function getPostUrl(
-  id: string,
-  filePath: string | undefined,
-  locale: string | undefined = config.site.lang
-): string {
-  const isEnglish = resolveContentBase(filePath) === BLOG_PATH_EN;
+export function getPostUrl(id: string, filePath: string | undefined): string {
   return getRelativeLocaleUrl(
-    isEnglish ? "en" : locale,
+    getPostLocale(filePath),
     `posts/${getPostSlugPath(id, filePath)}`
   );
 }

@@ -1,4 +1,4 @@
 import type { CollectionEntry } from "astro:content";
 
-/** A post from any language collection. Both use the same frontmatter schema. */
-export type PostEntry = CollectionEntry<"posts"> | CollectionEntry<"postsEn">;
+/** A post entry. All languages share the single `posts` collection. */
+export type PostEntry = CollectionEntry<"posts">;

@@ -1,0 +1,11 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import LegacyRedirect from "@/components/LegacyRedirect.astro";
+import { LOCALES } from "@/i18n/locales";
+
+const targets = Object.fromEntries(
+  LOCALES.map(locale => [locale, getRelativeLocaleUrl(locale, "search")])
+);
+---
+
+<LegacyRedirect {targets} />

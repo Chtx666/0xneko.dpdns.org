@@ -15,22 +15,38 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "@/utils/transformers/fileName";
 import config from "./astro-paper.config";
+import { LOCALES } from "./src/i18n/locales";
 
 export default defineConfig({
   site: config.site.url,
   integrations: [
     mdx(),
     sitemap({
-      filter: page =>
-        config.features?.showArchives !== false || !page.endsWith("/archives/"),
+      filter: page => {
+        const { pathname } = new URL(page);
+        // Legacy redirect stubs (pre-i18n URLs) must stay out of the sitemap.
+        if (
+          /^\/(posts|tags|about|archives|search|rss\.xml)(\/|$)/.test(pathname)
+        ) {
+          return false;
+        }
+        return (
+          config.features?.showArchives !== false ||
+          !pathname.endsWith("/archives/")
+        );
+      },
     }),
   ],
   i18n: {
-    // Keep in sync with `LOCALES` in src/i18n/locales.ts
-    locales: ["zh-TW", "en"],
-    defaultLocale: "zh-TW",
+    // Languages come from the single registry in src/i18n/locales.ts.
+    // Every language is prefixed, so `defaultLocale` is only the value Astro
+    // needs internally — it does not make that language the "main" one.
+    locales: [...LOCALES],
+    defaultLocale: LOCALES[0],
     routing: {
-      prefixDefaultLocale: false,
+      prefixDefaultLocale: true,
+      // Keep `/` free for the language entry page instead of auto-redirecting.
+      redirectToDefaultLocale: false,
     },
   },
   markdown: {

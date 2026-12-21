@@ -1,26 +1,26 @@
 import { getCollection } from "astro:content";
 import type { PostEntry } from "@/types/post";
-import { isEnglishLocale } from "@/i18n/locales";
-import { getPostSlug } from "./getPostPaths";
+import { getPostLocale, getPostSlug } from "./getPostPaths";
 
-/** Reads the post collection that belongs to the given locale. */
-export async function getLocalizedPosts(locale: string): Promise<PostEntry[]> {
-  return isEnglishLocale(locale)
-    ? await getCollection("postsEn")
-    : await getCollection("posts");
+/** All posts of one language. */
+export async function getPostsForLocale(locale: string): Promise<PostEntry[]> {
+  const posts = await getCollection("posts");
+  return posts.filter(post => getPostLocale(post.filePath) === locale);
 }
 
 /**
- * Finds the counterpart of a post in the other language by slug.
- * Returns `undefined` when no translation exists yet.
+ * Same post in every language that has it, keyed by locale.
+ * Used by the language switcher on post pages.
  */
-export async function findTranslation(
-  entry: PostEntry,
-  fromLocale: string
-): Promise<PostEntry | undefined> {
+export async function getPostAlternates(
+  entry: PostEntry
+): Promise<Record<string, PostEntry>> {
   const slug = getPostSlug(entry.id, entry.filePath);
-  const others = await getLocalizedPosts(
-    isEnglishLocale(fromLocale) ? "zh-TW" : "en"
+  const posts = await getCollection("posts");
+
+  return Object.fromEntries(
+    posts
+      .filter(post => getPostSlug(post.id, post.filePath) === slug)
+      .map(post => [getPostLocale(post.filePath), post])
   );
-  return others.find(other => getPostSlug(other.id, other.filePath) === slug);
 }

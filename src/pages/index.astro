@@ -1,0 +1,17 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import HomePage from "@/components/HomePage.astro";
+import { LOCALES } from "@/i18n/locales";
+
+/**
+ * Root of the site: the default language's home page, rendered in place.
+ * Canonical points at the language-prefixed URL so the two do not compete.
+ */
+const locale = LOCALES[0];
+const canonicalURL = new URL(
+  getRelativeLocaleUrl(locale, ""),
+  Astro.site ?? Astro.url
+).href;
+---
+
+<HomePage {locale} {canonicalURL} />

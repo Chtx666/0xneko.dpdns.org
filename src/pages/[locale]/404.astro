@@ -5,13 +5,13 @@ import Footer from "@/components/Footer.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations } from "@/i18n";
-import { DEFAULT_LOCALE, getLocaleStaticPaths } from "@/i18n/locales";
+import { getLocaleStaticPaths, resolveLocale } from "@/i18n/locales";
 
 export function getStaticPaths() {
   return getLocaleStaticPaths();
 }
 
-const locale = Astro.currentLocale ?? DEFAULT_LOCALE;
+const locale = resolveLocale(Astro.currentLocale ?? Astro.params.locale);
 const t = useTranslations(locale);
 ---
 

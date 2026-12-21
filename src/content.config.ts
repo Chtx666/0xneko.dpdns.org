@@ -4,9 +4,12 @@ import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import config from "@/config";
 
+/**
+ * Posts live in one directory per language:
+ * `src/content/posts/<locale>/<slug>.mdx`.
+ * Adding a language means adding a directory — no code change.
+ */
 export const BLOG_PATH = "src/content/posts";
-/** English posts live in a separate collection so slugs stay locale-clean. */
-export const BLOG_PATH_EN = "src/content/posts-en";
 
 const postSchema = ({ image }: SchemaContext) =>
   z.object({
@@ -29,11 +32,7 @@ const posts = defineCollection({
   schema: postSchema,
 });
 
-const postsEn = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${BLOG_PATH_EN}` }),
-  schema: postSchema,
-});
-
+/** Standalone pages, same layout: `src/content/pages/<locale>/<name>.md`. */
 const pages = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/pages" }),
   schema: z.object({
@@ -44,4 +43,4 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, postsEn, pages };
+export const collections = { posts, pages };

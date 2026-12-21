@@ -1,0 +1,12 @@
+---
+import HomePage from "@/components/HomePage.astro";
+import { getLocaleStaticPaths, resolveLocale } from "@/i18n/locales";
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocale(Astro.currentLocale ?? Astro.params.locale);
+---
+
+<HomePage {locale} />

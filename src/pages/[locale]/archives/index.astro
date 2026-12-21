@@ -7,17 +7,17 @@ import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import { postFilter } from "@/utils/postFilter";
-import { getLocalizedPosts } from "@/utils/postsByLocale";
+import { getPostsForLocale } from "@/utils/postsByLocale";
 import { getPostsByGroupCondition } from "./_utils/getPostsByGroupCondition";
 import { useTranslations } from "@/i18n";
-import { DEFAULT_LOCALE, getLocaleStaticPaths } from "@/i18n/locales";
+import { getLocaleStaticPaths, resolveLocale } from "@/i18n/locales";
 import config from "@/config";
 
 export function getStaticPaths() {
   return getLocaleStaticPaths();
 }
 
-const locale = Astro.currentLocale ?? DEFAULT_LOCALE;
+const locale = resolveLocale(Astro.currentLocale ?? Astro.params.locale);
 
 // Redirect to 404 page if `showArchives` config is false
 const notFoundUrl = getRelativeLocaleUrl(locale, "404");
@@ -27,7 +27,7 @@ if (!config.features.showArchives && notFoundUrl) {
 
 const t = useTranslations(locale);
 
-const posts = await getLocalizedPosts(locale);
+const posts = await getPostsForLocale(locale);
 const filteredPosts = posts.filter(postFilter);
 const monthFormatter = new Intl.DateTimeFormat(locale, { month: "long" });
 ---
