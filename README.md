@@ -15,7 +15,7 @@
 </div>
 
 <p align="center">
-  <a href="README.zh-TW.md">繁體中文</a> | <strong>English</strong>
+  <a href="README.zh-tw.md">繁體中文</a> | <strong>English</strong>
 </p>
 
 ---

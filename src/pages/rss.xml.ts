@@ -7,7 +7,7 @@ import config from "@/config";
 
 /**
  * Legacy feed URL. The real feeds now live per language
- * (`/zh-TW/rss.xml`, `/en/rss.xml`); this document points readers there.
+ * (`/zh-tw/rss.xml`, `/en/rss.xml`); this document points readers there.
  */
 export const GET: APIRoute = () =>
   rss({

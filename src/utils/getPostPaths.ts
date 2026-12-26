@@ -51,7 +51,7 @@ export function getPostSlug(id: string, filePath: string | undefined): string {
 /**
  * Returns a fully navigable URL for use in `<a href>` and RSS links.
  * The locale always comes from the post's own directory.
- * e.g. `/zh-TW/posts/my-post` or `/en/posts/my-post`
+ * e.g. `/zh-tw/posts/my-post` or `/en/posts/my-post`
  */
 export function getPostUrl(id: string, filePath: string | undefined): string {
   return getRelativeLocaleUrl(
